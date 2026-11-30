@@ -1,13 +1,16 @@
+"""Client HTTP del Titanic: descàrrega, anàlisi, gràfics i prova CRUD."""
+
 from pathlib import Path
 
-import requests
-import pandas as pd
 import matplotlib.pyplot as plt
+import pandas as pd
+import requests
 
 
-# Configuració de la connexió amb el servidor FastAPI
+# Configuració comuna de les peticions HTTP (servidor iniciat amb Uvicorn).
 URL_API = "http://127.0.0.1:8000"
 MIDA_PAGINA = 100
+TEMPS_ESPERA = 10
 
 
 def descarregar_passatgers():
@@ -20,7 +23,7 @@ def descarregar_passatgers():
         resposta = requests.get(
             f"{URL_API}/elements",
             params={"skip": skip, "limit": MIDA_PAGINA},
-            timeout=10
+            timeout=TEMPS_ESPERA
         )
         resposta.raise_for_status()
 
@@ -55,7 +58,7 @@ def analitzar_passatgers(df):
 
     dades = df.copy()
 
-    # Convertim les columnes numèriques i tractem els valors desconeguts.
+    # Convertim els tipus sense substituir els valors desconeguts per zero.
     for columna in ["pclass", "survived", "age", "fare"]:
         dades[columna] = pd.to_numeric(dades[columna], errors="coerce")
 
@@ -65,7 +68,7 @@ def analitzar_passatgers(df):
     print(f"Edats desconegudes: {dades['age'].isna().sum()}")
     print(f"Preus desconeguts: {dades['fare'].isna().sum()}")
 
-    # Excloem només els registres incomplets per a aquesta agrupació.
+    # Excloem només les files sense els camps necessaris per a l'agrupació.
     dades_agrupables = dades.dropna(
         subset=["pclass", "sex", "survived"]
     )
@@ -89,7 +92,7 @@ def analitzar_passatgers(df):
 def generar_grafics(dades, resum):
     """Genera i desa un panell amb dos gràfics del Titanic."""
 
-    # Preparem la carpeta on es guardarà el resultat.
+    # La ruta es construeix a partir del fitxer, no del directori del terminal.
     carpeta_resultats = Path(__file__).resolve().parent / "resultats"
     carpeta_resultats.mkdir(parents=True, exist_ok=True)
 
@@ -155,7 +158,7 @@ def generar_grafics(dades, resum):
     eixos[1].set_ylabel("Nombre de passatgers")
     eixos[1].grid(axis="y", linestyle="--", alpha=0.3)
 
-    # Exportem el panell com a fitxer PNG.
+    # El PNG es mostra al dashboard; no es recalcula des del navegador.
     figura.suptitle("Anàlisi dels passatgers del Titanic", fontsize=16)
     figura.tight_layout()
     figura.savefig(ruta_imatge, dpi=160, bbox_inches="tight")
@@ -169,8 +172,8 @@ def provar_post_delete():
 
     print("\n--- Prova de POST i DELETE ---")
 
-    # Consultem el nombre inicial de passatgers.
-    resposta_inicial = requests.get(URL_API, timeout=10)
+    # Després de la prova, aquest total ha de ser el mateix.
+    resposta_inicial = requests.get(URL_API, timeout=TEMPS_ESPERA)
     resposta_inicial.raise_for_status()
     total_inicial = resposta_inicial.json()["total_registres"]
 
@@ -192,7 +195,7 @@ def provar_post_delete():
     resposta_post = requests.post(
         f"{URL_API}/elements",
         json=passatger_prova,
-        timeout=10
+        timeout=TEMPS_ESPERA
     )
     resposta_post.raise_for_status()
 
@@ -206,7 +209,7 @@ def provar_post_delete():
         # GET: comprovem que el passatger creat es pot consultar.
         resposta_get = requests.get(
             f"{URL_API}/elements/{id_creat}",
-            timeout=10
+            timeout=TEMPS_ESPERA
         )
         resposta_get.raise_for_status()
 
@@ -216,10 +219,10 @@ def provar_post_delete():
         print(f"GET correcte (200). Passatger {id_creat} verificat.")
 
     finally:
-        # Eliminem el registre de prova encara que falli la verificació.
+        # El bloc finally intenta eliminar el registre encara que falli el GET.
         resposta_delete = requests.delete(
             f"{URL_API}/elements/{id_creat}",
-            timeout=10
+            timeout=TEMPS_ESPERA
         )
         resposta_delete.raise_for_status()
 
@@ -231,7 +234,7 @@ def provar_post_delete():
     # Verifiquem que el registre eliminat ja no existeix.
     resposta_final_get = requests.get(
         f"{URL_API}/elements/{id_creat}",
-        timeout=10
+        timeout=TEMPS_ESPERA
     )
 
     if resposta_final_get.status_code != 404:
@@ -240,7 +243,7 @@ def provar_post_delete():
     print("GET correcte (404). El passatger ja no existeix.")
 
     # Comprovem que el nombre de registres torna al valor inicial.
-    resposta_final = requests.get(URL_API, timeout=10)
+    resposta_final = requests.get(URL_API, timeout=TEMPS_ESPERA)
     resposta_final.raise_for_status()
     total_final = resposta_final.json()["total_registres"]
 
@@ -253,35 +256,35 @@ def provar_post_delete():
 
 
 def main():
-    """Executa la descàrrega i mostra les primeres dades."""
+    """Orquestra les consultes, l'anàlisi i la prova HTTP del client."""
 
     print("Iniciant la descàrrega de passatgers...")
 
     try:
         df = descarregar_passatgers()
 
+        print(f"Passatgers descarregats: {len(df)}")
+        print(f"Columnes rebudes: {len(df.columns)}")
+
+        print("\nPrimers cinc passatgers:")
+        print(
+            df[["id", "name", "pclass", "sex", "survived"]]
+            .head(5)
+            .to_string(index=False)
+        )
+
+        # 1. Neteja i càlcul de les estadístiques.
+        dades_netes, resum_supervivencia = analitzar_passatgers(df)
+
+        # 2. Generació del PNG que consulta el dashboard.
+        generar_grafics(dades_netes, resum_supervivencia)
+
+        # 3. Verificació HTTP real amb un passatger fictici.
+        provar_post_delete()
+
     except (requests.exceptions.RequestException, ValueError, KeyError) as error:
-        print(f"Error en descarregar les dades: {error}")
-        return
+        print(f"Error durant l'execució del client: {error}")
 
-    print(f"Passatgers descarregats: {len(df)}")
-    print(f"Columnes rebudes: {len(df.columns)}")
-
-    print("\nPrimers cinc passatgers:")
-    print(
-        df[["id", "name", "pclass", "sex", "survived"]]
-        .head(5)
-        .to_string(index=False)
-    )
-
-    # Neteja de valors nuls i agrupacions estadístiques.
-    dades_netes, resum_supervivencia = analitzar_passatgers(df)
-
-    # Generació i exportació del panell de gràfics.
-    generar_grafics(dades_netes, resum_supervivencia)
-
-    # Proves HTTP de creació, consulta i eliminació.
-    provar_post_delete()
 
 if __name__ == "__main__":
     main()
