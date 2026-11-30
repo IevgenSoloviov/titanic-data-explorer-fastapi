@@ -39,11 +39,19 @@ def test_filtres_de_classe_i_sexe():
     dades = client.get("/elements", params={"pclass": 1, "sex": "female"}).json()
     assert dades["total_coincidencies"] == 144
     assert all(p["pclass"] == 1 and p["sex"] == "female" for p in dades["resultats"])
+    # La segona pàgina ha de contenir els 44 registres restants.
+    segona = client.get(
+        "/elements", params={"pclass": 1, "sex": "female", "skip": 100, "limit": 100}
+    )
+    assert segona.status_code == 200
+    assert len(segona.json()["resultats"]) == 44
 
 
 def test_cerca_per_nom():
     dades = client.get("/elements", params={"search": "Allison"}).json()
     assert dades["total_coincidencies"] == 4
+    # La cerca no distingeix majúscules de minúscules.
+    assert client.get("/elements", params={"search": "allison"}).json()["total_coincidencies"] == 4
 
 
 def test_get_i_404():
@@ -62,6 +70,8 @@ def test_validacio_422():
         "sex": "robot", "age": -5, "ticket": "ERROR"
     })
     assert resposta.status_code == 422
+    camps_invalids = {error["loc"][-1] for error in resposta.json()["detail"]}
+    assert {"pclass", "sex", "age"} <= camps_invalids
     assert len(main.elements) == 1309
 
 
