@@ -1,0 +1,27 @@
+# Entorn virtual i configuracions locals
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Fitxers temporals de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editors i sistema operatiu
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Fitxers temporals o de còpia
+*.log
+*.tmp
+*.bak
+~$*

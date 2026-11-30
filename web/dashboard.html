@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Titanic Data Explorer: anàlisi, consulta i gestió interactiva dels passatgers mitjançant FastAPI.">
+    <meta name="theme-color" content="#101d35">
+    <title>Titanic Data Explorer | Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#contingut">Salta al contingut</a>
+
+    <header class="navbar">
+        <div class="container navbar-content">
+            <a href="/dashboard" class="brand" aria-label="Titanic Data Explorer, inici">
+                <span class="brand-symbol" aria-hidden="true">✦</span>
+                <span>TITANIC <strong>DATA EXPLORER</strong></span>
+            </a>
+            <nav aria-label="Navegació principal">
+                <a href="#estadistiques">Estadístiques</a>
+                <a href="#grafics">Gràfics</a>
+                <a href="#passatgers">Passatgers</a>
+                <a href="#documentacio">Guia API</a>
+                <a href="/docs" class="nav-button" target="_blank" rel="noopener noreferrer">Swagger ↗</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container" id="contingut">
+        <section class="hero" aria-labelledby="titol-principal">
+            <div class="hero-copy">
+                <p class="eyebrow hero-eyebrow">PROJECTE ACADÈMIC · FASTAPI + PANDAS</p>
+                <h1 id="titol-principal">Dades que expliquen <span>històries.</span></h1>
+                <p class="hero-description">Explora els passatgers del Titanic, analitza la supervivència i posa a prova una API RESTful des d'una interfície interactiva.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-light" href="#passatgers">Explorar passatgers <span aria-hidden="true">↗</span></a>
+                    <button class="btn btn-outline-light" id="obrir-crear" type="button">+ Afegir passatger</button>
+                </div>
+            </div>
+            <div class="hero-side">
+                <span id="estat-api" class="status" role="status" aria-live="polite">● Connectant amb l'API...</span>
+                <div class="hero-fact"><span>01 / DATASET</span><strong>Titanic · 1912</strong><small>1309 registres originals</small></div>
+            </div>
+        </section>
+
+        <section id="estadistiques" class="stats-grid" aria-label="Indicadors principals">
+            <article class="stat-card"><span class="stat-icon" aria-hidden="true">♙</span><p>Total de passatgers</p><h2 id="total">—</h2><span>Registres actuals de l'API</span></article>
+            <article class="stat-card"><span class="stat-icon" aria-hidden="true">✦</span><p>Supervivents</p><h2 id="supervivents">—</h2><span>Passatgers que van sobreviure</span></article>
+            <article class="stat-card"><span class="stat-icon" aria-hidden="true">%</span><p>Taxa de supervivència</p><h2 id="taxa">—</h2><span>Sobre el total de registres</span></article>
+            <article class="stat-card"><span class="stat-icon" aria-hidden="true">⌕</span><p>Coincidències</p><h2 id="coincidencies">—</h2><span>Resultats amb els filtres aplicats</span></article>
+        </section>
+
+        <section id="grafics" class="panel" aria-labelledby="titol-grafics">
+            <div class="section-header">
+                <div><p class="eyebrow">01 / VISUALITZACIÓ</p><h2 id="titol-grafics">L'anàlisi en perspectiva</h2><p>Supervivència segons la classe i el sexe, i distribució de les edats registrades.</p></div>
+                <div class="section-actions"><span class="section-tag">Matplotlib</span><button id="actualitzar-dades" class="btn btn-ghost" type="button">↻ Actualitzar dades</button></div>
+            </div>
+            <img src="/resultats/panell_titanic.png" alt="Panell de dos gràfics: taxa de supervivència per classe i sexe i distribució de les edats." class="chart-image">
+            <p class="chart-caption">Imatge generada pel client independent <code>client.py</code>. Les targetes d'estadístiques es consulten en directe; per actualitzar aquesta imatge, executa de nou el client.</p>
+        </section>
+
+        <section id="passatgers" class="panel" aria-labelledby="titol-passatgers">
+            <div class="section-header">
+                <div><p class="eyebrow">02 / EXPLORADOR</p><h2 id="titol-passatgers">Directori de passatgers</h2><p>Filtra, consulta la fitxa individual o exporta les dades directament des de FastAPI.</p></div>
+                <div class="section-actions"><button type="button" id="exportar-csv" class="btn btn-ghost">↓ Exportar CSV</button><button type="button" id="obrir-crear-taula" class="btn btn-primary">+ Nou passatger</button></div>
+            </div>
+
+            <form id="formulari-filtres" class="filters" role="search">
+                <label class="filter-field filter-search"><span>Nom del passatger</span><input type="search" id="cerca" placeholder="Per exemple, Allison..." autocomplete="off"></label>
+                <label class="filter-field"><span>Classe</span><select id="classe"><option value="">Totes</option><option value="1">Primera classe</option><option value="2">Segona classe</option><option value="3">Tercera classe</option></select></label>
+                <label class="filter-field"><span>Sexe</span><select id="sexe"><option value="">Tots</option><option value="female">Dones</option><option value="male">Homes</option></select></label>
+                <button type="submit" class="btn btn-primary filter-submit">Aplicar filtres</button>
+                <button type="button" id="netejar-filtres" class="btn btn-ghost filter-reset">Restablir</button>
+            </form>
+
+            <div class="table-toolbar"><span id="estat-taula" role="status" aria-live="polite">Preparant resultats...</span><label for="mida-pagina">Files per pàgina <select id="mida-pagina"><option value="12">12</option><option value="24">24</option><option value="50">50</option></select></label></div>
+            <div class="table-container"><table><thead><tr><th scope="col">ID</th><th scope="col">Passatger</th><th scope="col">Classe</th><th scope="col">Sexe</th><th scope="col">Edat</th><th scope="col">Supervivència</th><th scope="col">Fitxa</th></tr></thead><tbody id="files-passatgers"><tr><td colspan="7">Carregant passatgers...</td></tr></tbody></table></div>
+            <p id="error-taula" class="error-message" role="alert"></p>
+            <div class="pagination"><p id="informacio-pagina">Carregant dades...</p><div class="pagination-buttons"><button type="button" id="anterior" class="btn btn-ghost" disabled>← Anterior</button><button type="button" id="seguent" class="btn btn-primary" disabled>Següent →</button></div></div>
+        </section>
+
+        <section id="documentacio" class="panel docs-panel" aria-labelledby="titol-docs">
+            <div class="section-header"><div><p class="eyebrow">03 / DOCUMENTACIÓ</p><h2 id="titol-docs">Entén la connexió amb l'API</h2><p>Les operacions del dashboard fan peticions HTTP reals als endpoints del servidor.</p></div><a href="/docs" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Obrir Swagger ↗</a></div>
+            <div class="endpoint-grid">
+                <div class="endpoint"><span class="method get">GET</span><code>/</code><small>Informació general i total</small></div>
+                <div class="endpoint"><span class="method get">GET</span><code>/elements</code><small>Cerca, filtres i paginació</small></div>
+                <div class="endpoint"><span class="method get">GET</span><code>/elements/{id}</code><small>Fitxa individual · 404</small></div>
+                <div class="endpoint"><span class="method post">POST</span><code>/elements</code><small>Creació validada · 201 / 422</small></div>
+                <div class="endpoint"><span class="method delete">DELETE</span><code>/elements/{id}</code><small>Eliminació · 200 / 404</small></div>
+            </div>
+            <div class="docs-note"><strong>Nota per a la defensa:</strong> les dades noves s'emmagatzemen en memòria i desapareixen en reiniciar Uvicorn. El CSV original no es modifica. El fitxer PNG és una exportació generada per Python, no un gràfic recalculat automàticament al navegador.</div>
+        </section>
+    </main>
+
+    <footer class="footer"><div class="container footer-inner"><span>✦ Titanic Data Explorer · Projecte acadèmic</span><span>FastAPI · Pydantic · Requests · Pandas · Matplotlib</span></div></footer>
+
+    <!-- La fitxa es consulta sempre mitjançant GET /elements/{id}. -->
+    <dialog id="modal-detall" class="modal" aria-labelledby="detall-titol">
+        <div class="modal-header"><div><p class="eyebrow">FITXA INDIVIDUAL</p><h2 id="detall-titol">Detalls del passatger</h2></div><button type="button" class="modal-close" data-tancar="modal-detall" aria-label="Tancar fitxa">×</button></div>
+        <div id="detall-estat" class="detail-status"></div>
+        <div id="detall-contingut" class="detail-grid"></div>
+        <div class="modal-footer"><button type="button" class="btn btn-ghost" data-tancar="modal-detall">Tancar</button></div>
+    </dialog>
+
+    <!-- Formulari de creació: els mateixos camps que el model PassatgerCrear. -->
+    <dialog id="modal-crear" class="modal" aria-labelledby="crear-titol">
+        <div class="modal-header"><div><p class="eyebrow">NOU REGISTRE · POST /elements</p><h2 id="crear-titol">Afegir un passatger</h2></div><button type="button" class="modal-close" data-tancar="modal-crear" aria-label="Tancar formulari">×</button></div>
+        <p class="form-intro">Registre de demostració. Només s'emmagatzema en memòria mentre el servidor estigui actiu.</p>
+        <form id="formulari-crear">
+            <div class="form-grid">
+                <label class="form-field full"><span>Nom complet <b>*</b></span><input name="name" type="text" minlength="2" maxlength="150" required placeholder="Cognom, Mr./Mrs. Nom"></label>
+                <label class="form-field"><span>Classe <b>*</b></span><select name="pclass" required><option value="1">Primera</option><option value="2">Segona</option><option value="3">Tercera</option></select></label>
+                <label class="form-field"><span>Supervivència <b>*</b></span><select name="survived" required><option value="1">Sí</option><option value="0">No</option></select></label>
+                <label class="form-field"><span>Sexe <b>*</b></span><select name="sex" required><option value="female">Dona</option><option value="male">Home</option></select></label>
+                <label class="form-field"><span>Edat (anys)</span><input name="age" type="number" min="0" max="120" step="any" placeholder="Desconeguda"></label>
+                <label class="form-field"><span>Germans / parella a bord</span><input name="sibsp" type="number" min="0" step="1" value="0" required></label>
+                <label class="form-field"><span>Pares / fills a bord</span><input name="parch" type="number" min="0" step="1" value="0" required></label>
+                <label class="form-field full"><span>Bitllet <b>*</b></span><input name="ticket" type="text" required placeholder="TEST-WEB-001"></label>
+                <label class="form-field"><span>Tarifa</span><input name="fare" type="number" min="0" step="any" placeholder="Desconeguda"></label>
+                <label class="form-field"><span>Cabina</span><input name="cabin" type="text" placeholder="Opcional"></label>
+                <label class="form-field full"><span>Port d'embarcament</span><select name="embarked"><option value="">Desconegut</option><option value="C">Cherbourg (C)</option><option value="Q">Queenstown (Q)</option><option value="S">Southampton (S)</option></select></label>
+            </div>
+            <p class="form-hint"><b>*</b> Camps obligatoris · Validació addicional amb Pydantic (HTTP 422).</p>
+            <p id="error-crear" class="error-message" role="alert"></p>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost" data-tancar="modal-crear">Cancel·lar</button><button id="desar-passatger" type="submit" class="btn btn-primary">Crear passatger</button></div>
+        </form>
+    </dialog>
+
+    <div id="notificacio" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

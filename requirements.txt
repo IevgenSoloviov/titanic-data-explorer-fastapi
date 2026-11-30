@@ -1,0 +1,8 @@
+# Dependències directes per executar el servidor, client i gràfics.
+# pip instal·larà les dependències transitives compatibles amb el Python local.
+fastapi>=0.115,<1.0
+pydantic>=2.9,<3.0
+uvicorn>=0.30,<1.0
+pandas>=2.2,<4.0
+matplotlib>=3.8,<4.0
+requests>=2.32,<3.0
