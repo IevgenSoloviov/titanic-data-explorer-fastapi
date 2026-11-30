@@ -1,220 +1,157 @@
-<div align="center">
+<p align="center">
+  <img src="assets/cover.svg" alt="Titanic Data Explorer: API RESTful, dades del Titanic i comparativa visual de supervivència per classe i sexe" width="100%">
+</p>
 
-# 🚢 Titanic Data Explorer
+<p align="center">
+  <strong>De 1.309 registres històrics a una experiència interactiva d'exploració de dades.</strong><br>
+  Una API real, un client Python independent i una interfície web que parla directament amb el servidor.
+</p>
 
-### API RESTful · Anàlisi de dades · Dashboard interactiu
-
-**Projecte acadèmic de Python que connecta una API FastAPI, un client HTTP independent i una interfície web per explorar les dades dels passatgers del Titanic.**
-
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-REST_API-009688?logo=fastapi&logoColor=white)
-![Pydantic](https://img.shields.io/badge/Pydantic-validaci%C3%B3-E92063)
-![Pandas](https://img.shields.io/badge/Pandas-an%C3%A0lisi-150458?logo=pandas&logoColor=white)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-visualitzaci%C3%B3-3366AA)
-![HTML CSS JS](https://img.shields.io/badge/Web-HTML_%7C_CSS_%7C_JS-23395D)
-
-**[Dashboard local](http://127.0.0.1:8000/dashboard)** · **[Swagger UI](http://127.0.0.1:8000/docs)** · **[Codi del client](client.py)** · **[Proves](tests/test_api.py)**
-
-</div>
-
-> [!IMPORTANT]
-> **El dashboard és una aplicació local, no una web desplegada a Internet.** Per obrir els enllaços `127.0.0.1` primer cal descarregar el repositori i iniciar el servidor FastAPI seguint l'apartat d'[instal·lació i execució](#3-installació-i-execució).
+<p align="center">
+  <a href="#el-producte"><strong>Veure el producte</strong></a> &nbsp;·&nbsp;
+  <a href="#primer-minut"><strong>Posar-lo en marxa</strong></a> &nbsp;·&nbsp;
+  <a href="#api-rest"><strong>Explorar l'API</strong></a> &nbsp;·&nbsp;
+  <a href="#proves-i-qualitat"><strong>Executar les proves</strong></a>
+</p>
 
 ---
 
-## Índex
+## El producte
 
-1. [Presentació i objectius](#1-presentació-i-objectius)
-2. [Funcionalitats implementades](#2-funcionalitats-implementades)
-3. [Instal·lació i execució](#3-installació-i-execució)
-4. [Arquitectura i flux de dades](#4-arquitectura-i-flux-de-dades)
-5. [Documentació de l'API REST](#5-documentació-de-lapi-rest)
-6. [Client independent i tractament de dades](#6-client-independent-i-tractament-de-dades)
-7. [Resultats de l'anàlisi i gràfics](#7-resultats-de-lanàlisi-i-gràfics)
-8. [Interfície web interactiva](#8-interfície-web-interactiva)
-9. [Proves i verificació](#9-proves-i-verificació)
-10. [Estructura del repositori](#10-estructura-del-repositori)
-11. [Relació amb els criteris d'avaluació](#11-relació-amb-els-criteris-davaluació)
-12. [Limitacions i possibles ampliacions](#12-limitacions-i-possibles-ampliacions)
-13. [Conclusions](#13-conclusions)
+No és només un CSV amb una API al davant. **Titanic Data Explorer** connecta tres peces que funcionen de manera diferenciada, però formen una sola experiència:
+
+| **01 / SERVIDOR** | **02 / ANÀLISI** | **03 / INTERFÍCIE** |
+| :--- | :--- | :--- |
+| **FastAPI + Pydantic**<br>Rutes REST, cerca, filtres, paginació, validació i errors HTTP. | **requests + Pandas + Matplotlib**<br>Descàrrega completa per HTTP, tractament de dades i dos gràfics exportats. | **HTML + CSS + JavaScript**<br>Indicadors, directori, fitxes de passatgers, creació i exportació CSV. |
+
+### Una interfície per descobrir les dades
+
+<p align="center">
+  <img src="assets/dashboard-preview.png" alt="Captura real del dashboard Titanic Data Explorer: capçalera, quatre indicadors i gràfics de supervivència i edats" width="95%">
+</p>
+
+<sub>Captura real del dashboard, amb el servidor FastAPI connectat. Els indicadors es calculen amb peticions a l'API.</sub>
+
+<details>
+<summary><strong>Veure també el directori interactiu de passatgers</strong></summary>
+<br>
+<p align="center">
+  <img src="assets/passengers-preview.png" alt="Directori de passatgers amb filtres, paginació, accés a fitxes i exportació CSV" width="95%">
+</p>
+
+Les consultes admeten **nom, classe i sexe**; la taula mostra **12, 24 o 50 registres per pàgina**. La fitxa individual es carrega amb `GET /elements/{id}` i el formulari de creació envia una petició real a `POST /elements`.
+</details>
+
+**Què es pot fer des del navegador?** Consultar els totals i la supervivència, filtrar passatgers, obrir-ne la fitxa completa, crear registres de prova i **exportar totes les coincidències** a CSV, no només la pàgina que es veu a la pantalla.
+
+> [!NOTE]
+> **És una aplicació local, no una demo allotjada a Internet.** GitHub mostra el codi, les captures i els gràfics; per utilitzar el dashboard interactiu cal iniciar FastAPI. Les instruccions són a continuació.
 
 ---
 
-## 1. Presentació i objectius
+## Primer minut
 
-**Titanic Data Explorer** és la resolució de la pràctica avaluable **«API RESTful amb FastAPI i client d'anàlisi visual»**. El projecte parteix del fitxer `titanic3.csv` i integra tres parts diferenciades que es comuniquen mitjançant HTTP:
+Tot el necessari per reproduir el projecte a **Windows / PowerShell**. Es recomana Python **3.10 o superior**; s'ha desenvolupat amb Python **3.14**.
 
-- **Servidor REST:** publica els passatgers, permet consultar-los amb filtres i paginació, valida les altes i gestiona les eliminacions.
-- **Client Python independent:** consulta l'API amb `requests`, recupera totes les pàgines, analitza les dades amb Pandas i crea gràfics amb Matplotlib.
-- **Interfície web:** ofereix una manera visual d'explorar passatgers, veure fitxes, crear registres de prova i exportar resultats filtrats.
-
-### Dataset utilitzat
-
-| Característica | Valor |
-| --- | ---: |
-| Fitxer d'origen | [`data/titanic3.csv`](data/titanic3.csv) |
-| Registres originals | **1.309** |
-| Columnes del CSV | **14** |
-| Columnes retornades per l'API | **15**, incloent-hi `id` |
-| Supervivents | **500** |
-| Taxa global de supervivència | **38,20 %** |
-
-El dataset inclou variables de tipus numèric i textual, com ara la classe, el sexe, l'edat, la supervivència, la tarifa, el bitllet i el port d'embarcament.
-
-## 2. Funcionalitats implementades
-
-| Component | Funcionalitats |
-| --- | --- |
-| **FastAPI** | Endpoints `GET`, `POST` i `DELETE`; filtre per nom, classe i sexe; paginació `skip`/`limit`; identificadors estables. |
-| **Pydantic** | Models d'entrada i sortida, comprovació de tipus, camps obligatoris, restriccions i respostes HTTP `422`. |
-| **Client amb `requests`** | Peticions HTTP reals, descàrrega completa per pàgines i prova integrada de creació, consulta i eliminació. |
-| **Pandas** | Conversió de JSON a DataFrame, tractament de valors nuls, agrupacions i percentatges de supervivència. |
-| **Matplotlib** | Panell de dos gràfics amb eixos, títols i llegendes, exportat a PNG. |
-| **Dashboard web** | KPIs, fitxa individual, formulari POST, cerca i filtres, paginació, exportació CSV, notificacions i disseny adaptable. |
-| **Qualitat i documentació** | Swagger/OpenAPI, ReDoc, README, `.gitignore` i vuit proves automatitzades amb `pytest`. |
-
-> El projecte implementa les operacions **GET, POST i DELETE** especificades a l'enunciat detallat. L'operació d'actualització (`PUT`/`PATCH`) no està implementada; seria una ampliació futura per completar les quatre operacions CRUD clàssiques.
-
-## 3. Instal·lació i execució
-
-### 3.1. Requisits previs
-
-- **Python 3.10 o superior**; el projecte s'ha desenvolupat i comprovat amb Python **3.14**.
-- **Git**, per clonar el repositori; alternativament, es pot descarregar com a ZIP.
-- Un navegador modern per utilitzar `/dashboard`.
-- Connexió local amb el servidor en el port **8000**.
-
-### 3.2. Descarregar el projecte
+**01 — Descarrega el codi i prepara l'entorn**
 
 ```powershell
 git clone https://github.com/IevgenSoloviov/titanic-data-explorer-fastapi.git
 cd titanic-data-explorer-fastapi
-```
-
-Si descarregues el ZIP des de GitHub, descomprimeix-lo i obre un terminal dins de la carpeta on es troba `main.py`.
-
-### 3.3. Preparar l'entorn virtual — Windows / PowerShell
-
-```powershell
 python -m venv .venv
 & ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
 ```
 
-Si el comandament `python` no apunta a la instal·lació adequada, i tens Python 3.14 a la ubicació habitual de Windows, pots utilitzar:
+Si no tens Git, també pots fer servir **Code → Download ZIP** a GitHub i obrir la carpeta descomprimida. No cal activar l'entorn virtual: les comandes utilitzen el seu executable directament.
+
+**02 — Terminal A · Inicia FastAPI**
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe" -m venv .venv
-& ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
+& ".\.venv\Scripts\python.exe" -m uvicorn main:app --reload
 ```
 
-No cal activar `.venv`: les comandes utilitzen directament el Python de l'entorn virtual.
+**03 — Terminal B · Executa l'anàlisi**
+
+Amb la terminal del servidor encara oberta, executa des d'una segona terminal:
+
+```powershell
+& ".\.venv\Scripts\python.exe" .\client.py
+```
+
+El client descarrega els passatgers, calcula les estadístiques, genera `resultats/panell_titanic.png` i fa una prova de creació i eliminació d'un registre fictici.
+
+**04 — Obre l'experiència**
+
+| Accés local | Per a què serveix |
+| :--- | :--- |
+| **[127.0.0.1:8000/dashboard](http://127.0.0.1:8000/dashboard)** | Explorar el dashboard interactiu. |
+| **[127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)** | Provar els endpoints amb Swagger UI. |
+| **[127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)** | Consultar la documentació ReDoc. |
+| **[127.0.0.1:8000/openapi.json](http://127.0.0.1:8000/openapi.json)** | Consultar l'especificació OpenAPI. |
 
 <details>
-<summary><strong>Alternativa per a Linux i macOS</strong></summary>
+<summary><strong>Alternativa per a Linux / macOS</strong></summary>
+<br>
 
 ```bash
+git clone https://github.com/IevgenSoloviov/titanic-data-explorer-fastapi.git
+cd titanic-data-explorer-fastapi
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m uvicorn main:app --reload
 ```
 
-Per executar després el client, obre una **segona terminal** a la mateixa carpeta, activa-hi l'entorn i utilitza `python client.py`.
-
+En una segona terminal, amb l'entorn activat, executa `python client.py`.
 </details>
 
-### 3.4. Terminal 1 — Iniciar el servidor
+---
 
-```powershell
-& ".\.venv\Scripts\python.exe" -m uvicorn main:app --reload
-```
+## Arquitectura
 
-El servidor estarà preparat quan aparegui:
-
-```text
-Uvicorn running on http://127.0.0.1:8000
-Application startup complete.
-```
-
-**Mantén aquesta terminal oberta** mentre utilitzis el dashboard o el client Python.
-
-### 3.5. Obrir les pàgines
-
-| Recurs | URL local | Utilitat |
-| --- | --- | --- |
-| **Dashboard** | <http://127.0.0.1:8000/dashboard> | Interfície de consulta i gestió. |
-| **Swagger UI** | <http://127.0.0.1:8000/docs> | Documentació interactiva i proves HTTP. |
-| **ReDoc** | <http://127.0.0.1:8000/redoc> | Referència alternativa de l'API. |
-| **OpenAPI** | <http://127.0.0.1:8000/openapi.json> | Especificació JSON de l'API. |
-| **Consulta d'exemple** | <http://127.0.0.1:8000/elements?skip=0&limit=5> | Primera pàgina de cinc passatgers. |
-
-### 3.6. Terminal 2 — Executar el client d'anàlisi
-
-Amb Uvicorn encara en funcionament, obre **una segona terminal** dins del projecte i executa:
-
-```powershell
-& ".\.venv\Scripts\python.exe" .\client.py
-```
-
-El client descarregarà els passatgers mitjançant HTTP, mostrarà l'anàlisi al terminal, generarà `resultats/panell_titanic.png` i verificarà POST/GET/DELETE amb un registre fictici que elimina al final.
-
-## 4. Arquitectura i flux de dades
+El dataset es carrega al **servidor**, no al client. La comunicació entre les parts és mitjançant **HTTP i JSON**.
 
 ```mermaid
-flowchart TD
-    CSV["data/titanic3.csv<br/>1.309 passatgers"] --> S["FastAPI · main.py<br/>Pydantic · dades en memòria"]
-    S -->|"HTTP / JSON"| C["Client independent · client.py<br/>requests + paginació"]
-    C --> P["Pandas<br/>neteja + groupby"]
-    P --> M["Matplotlib<br/>panell_titanic.png"]
-    S -->|"fetch · HTTP / JSON"| W["Dashboard web<br/>HTML + CSS + JavaScript"]
-    M -->|"/resultats/panell_titanic.png"| W
-    W --> E["Consulta · filtres · POST<br/>fitxes · exportació CSV"]
+flowchart LR
+    CSV[(titanic3.csv)] --> API["FastAPI · main.py<br/>Pydantic + dades en memòria"]
+    API -->|"HTTP / JSON"| CLIENT["client.py<br/>requests + paginació"]
+    CLIENT --> DATA["Pandas<br/>neteja + groupby"]
+    DATA --> PLOT["Matplotlib<br/>panell_titanic.png"]
+    API -->|"fetch() · HTTP / JSON"| WEB["Dashboard<br/>HTML / CSS / JS"]
+    PLOT -.-> WEB
 ```
 
-### Responsabilitats de cada tecnologia
+| Fitxer | Responsabilitat |
+| :--- | :--- |
+| [`main.py`](main.py) | Càrrega del CSV, identificadors estables, models Pydantic, endpoints i fitxers estàtics. |
+| [`client.py`](client.py) | Peticions `requests` reals, paginació automàtica, DataFrame, estadístiques, gràfics i comprovació POST/DELETE. |
+| [`web/dashboard.html`](web/dashboard.html) | Estructura semàntica de la interfície, filtres, taula, formulari i diàlegs. |
+| [`web/static/dashboard.js`](web/static/dashboard.js) | Peticions `fetch()`, interaccions, estats, paginació i exportació CSV. |
+| [`web/static/styles.css`](web/static/styles.css) | Sistema visual responsive i adaptació a dispositius petits. |
 
-- **FastAPI (`main.py`):** exposa les rutes, tracta les peticions i genera respostes HTTP.
-- **Pydantic:** valida les entrades i defineix els esquemes JSON de resposta, visibles a Swagger.
-- **`requests` (`client.py`):** accedeix al servidor per HTTP; **no importa `main.py` ni utilitza `TestClient`**.
-- **Pandas:** transforma les respostes JSON en un DataFrame, prepara variables i calcula agregacions.
-- **Matplotlib:** desa els gràfics analítics com a fitxer d'imatge.
-- **HTML, CSS i JavaScript:** presenten les dades i consulten els mateixos endpoints des del navegador amb `fetch()`.
+---
 
-Aquesta separació permet provar el servidor, el client i la interfície web de manera independent.
+## API REST
 
-## 5. Documentació de l'API REST
+Una API deliberadament petita, amb comportament explícit i errors previsibles.
 
-### 5.1. Endpoints
+| Mètode | Ruta | Comportament | HTTP |
+| :---: | :--- | :--- | :--- |
+| `GET` | `/` | Estat, benvinguda i nombre total de passatgers | `200` |
+| `GET` | `/elements` | Llista amb cerca, filtres i paginació | `200` / `422` |
+| `GET` | `/elements/{id}` | Recupera un passatger concret | `200` / `404` |
+| `POST` | `/elements` | Valida i crea un passatger | `201` / `422` |
+| `DELETE` | `/elements/{id}` | Elimina un passatger pel seu identificador | `200` / `404` |
 
-| Mètode | Endpoint | Descripció | Codis principals |
-| :---: | --- | --- | --- |
-| `GET` | `/` | Informació general i total de registres. | `200` |
-| `GET` | `/elements` | Llista amb filtres i paginació. | `200`, `422` |
-| `GET` | `/elements/{id}` | Fitxa completa d'un passatger. | `200`, `404`, `422` |
-| `POST` | `/elements` | Crea un passatger validat amb Pydantic. | `201`, `422` |
-| `DELETE` | `/elements/{id}` | Elimina un registre identificat pel seu ID. | `200`, `404`, `422` |
-
-**Significat dels codis:** `200` operació correcta · `201` recurs creat · `404` recurs inexistent · `422` petició amb dades o paràmetres invàlids.
-
-### 5.2. Filtres i paginació
-
-`GET /elements` accepta els paràmetres següents:
-
-| Paràmetre | Tipus | Comportament |
-| --- | --- | --- |
-| `search` | Text opcional | Cerca parcial pel nom, sense distingir majúscules i minúscules. |
-| `pclass` | Enter opcional | Classe **1**, **2** o **3**. |
-| `sex` | Text opcional | `male` o `female`. |
-| `skip` | Enter, per defecte `0` | Nombre de registres que se salten. Ha de ser ≥ 0. |
-| `limit` | Enter, per defecte `100` | Registres per pàgina, entre **1 i 100**. |
-
-Exemple de cerca combinada:
+### Filtrar sense descarregar tot el dataset
 
 ```http
 GET /elements?search=Allison&pclass=1&sex=female&skip=0&limit=10
 ```
 
-Exemple del format de resposta (fragment abreujat):
+L'API admet **`search`** (nom parcial), **`pclass`** (1, 2 o 3), **`sex`** (`female` / `male`) i la paginació obligatòria **`skip` / `limit`**. El límit màxim és de **100 registres per consulta**.
+
+Una pàgina de resultats té aquesta estructura:
 
 ```json
 {
@@ -222,29 +159,19 @@ Exemple del format de resposta (fragment abreujat):
   "skip": 0,
   "limit": 10,
   "resultats": [
-    {
-      "id": 2,
-      "name": "Allison, Miss. Helen Loraine",
-      "pclass": 1,
-      "sex": "female",
-      "survived": 0
-    },
-    {
-      "id": 4,
-      "name": "Allison, Mrs. Hudson J C (Bessie Waldo Daniels)",
-      "pclass": 1,
-      "sex": "female",
-      "survived": 0
-    }
+    { "id": 2, "name": "Allison, Miss. Helen Loraine", "pclass": 1, "sex": "female", "survived": 0 },
+    { "id": 4, "name": "Allison, Mrs. Hudson J C (Bessie Waldo Daniels)", "pclass": 1, "sex": "female", "survived": 0 }
   ]
 }
 ```
 
-> El JSON real retorna **tots els camps** dels passatgers, incloent-hi `id`, `ticket`, `fare`, `embarked`, `boat` i `home.dest`. Aquí es mostren només els més rellevants per facilitar la lectura.
+<sub>Exemple abreujat: els registres reals inclouen les 15 columnes retornades per l'API.</sub>
 
-### 5.3. Exemple de creació d'un passatger
+<details>
+<summary><strong>Veure un exemple de POST i les regles de Pydantic</strong></summary>
+<br>
 
-Petició `POST /elements`, amb cos JSON:
+**Petició:** `POST /elements`
 
 ```json
 {
@@ -262,242 +189,137 @@ Petició `POST /elements`, amb cos JSON:
 }
 ```
 
-Resposta esperada: **HTTP `201 Created`**, amb `missatge`, `id` assignat i `element` complet. L'identificador **no s'ha d'enviar**: el genera el servidor.
+El model `PassatgerCrear` exigeix un nom de **2–150 caràcters**, classe `1`/`2`/`3`, supervivència `0`/`1`, sexe `male`/`female` i bitllet no buit. Restringeix l'edat a `0–120`, els comptadors familiars a enters no negatius i la tarifa a valors no negatius. Els camps no reconeguts es rebutgen.
 
-El model `PassatgerCrear` comprova, entre altres regles:
+La resposta correcta és **`201 Created`** i conté l'`id` generat pel servidor. Si una dada és invàlida, FastAPI retorna **`422 Unprocessable Entity`**.
+</details>
 
-- `pclass`: únicament 1, 2 o 3; `survived`: únicament 0 o 1.
-- `sex`: `male` o `female`; `embarked`: `C`, `Q`, `S` o `null`.
-- `name`: text obligatori d'entre 2 i 150 caràcters; `ticket`: text obligatori no buit.
-- `age`: opcional, de 0 a 120; `fare`: opcional, valor no negatiu.
-- `sibsp` i `parch`: enters no negatius.
-- Camps addicionals no definits: **rebutjats** per Pydantic (`extra="forbid"`).
+**Identificadors:** els 1.309 registres originals tenen IDs del **0 al 1308**. Un `POST` crea un nou ID, que no canvia els dels altres passatgers. Quan un registre no existeix, `GET` i `DELETE` responen **404**.
 
-Una petició incorrecta retorna **HTTP `422`** i informa dels camps que no compleixen la validació.
+---
 
-### 5.4. Consultar i eliminar un registre
+## Del CSV a les conclusions
 
-1. Crea un **passatger fictici** mitjançant `POST /elements` i anota l'ID retornat.
-2. Consulta'l amb `GET /elements/{id}`: resposta `200`.
-3. Elimina **aquest mateix ID fictici** amb `DELETE /elements/{id}`: resposta `200`.
-4. Repeteix la consulta: resposta `404`, perquè el passatger ja no existeix.
+El conjunt de dades [`titanic3.csv`](data/titanic3.csv) aporta **1.309 passatgers i 14 columnes originals**. El servidor afegeix un identificador `id`; el client rep **15 columnes**.
 
-**Precaució:** DELETE modifica les dades en memòria. No utilitzis l'ID d'un passatger original per fer les proves.
+El procés analític fa tres coses: converteix les dades JSON en un DataFrame, tracta els valors absents **sense convertir-los en zeros ficticis** i agrupa la supervivència per classe i sexe amb `groupby()`.
 
-## 6. Client independent i tractament de dades
+### Les xifres que expliquen la història
 
-El fitxer [`client.py`](client.py) compleix el recorregut d'anàlisi complet **sense accedir directament al CSV ni importar les variables del servidor**.
+| Classe | Dones · supervivència | Homes · supervivència |
+| :--- | ---: | ---: |
+| **1a** | **96,53 %** · 139 de 144 | 34,08 % · 61 de 179 |
+| **2a** | **88,68 %** · 94 de 106 | 14,62 % · 25 de 171 |
+| **3a** | **49,07 %** · 106 de 216 | 15,21 % · 75 de 493 |
 
-1. Fa peticions `requests.get()` reals a `http://127.0.0.1:8000/elements`.
-2. Recorre automàticament totes les pàgines amb `skip` i `limit=100` fins a completar la descàrrega.
-3. Converteix la llista de registres JSON en un `pd.DataFrame`.
-4. Comprova que el DataFrame no estigui buit i que no hi hagi IDs duplicats.
-5. Converteix les columnes numèriques amb `pd.to_numeric(errors="coerce")` i normalitza el sexe.
-6. Calcula recomptes, supervivents i percentatges amb `groupby()` i `agg()`.
-7. Genera i exporta el panell gràfic amb `matplotlib.pyplot`.
-8. Executa una prova HTTP real de **POST → GET → DELETE → GET 404**, comprovant el total inicial i final.
+En el dataset hi ha **500 supervivents (38,20 %)**, **263 edats desconegudes** i **1 tarifa desconeguda**. Les edats absents no es representen a l'histograma, i les comparacions són **descriptives, no causals**.
 
-### Tractament dels valors absents
+<p align="center">
+  <img src="resultats/panell_titanic.png" alt="Visualització generada amb Matplotlib: taxa de supervivència per classe i sexe i histograma d'edats" width="95%">
+</p>
 
-| Variable | Valors desconeguts | Tractament |
-| --- | ---: | --- |
-| `age` | **263** | Es mantenen com a nuls; s'ometen de l'histograma. |
-| `fare` | **1** | Es conserva el valor nul; no s'inventa cap tarifa. |
-| Variables de l'agrupació | Segons el registre | Només s'exclouen de l'agrupació les files que no disposen de classe, sexe o supervivència. |
+<sub>Gràfic de barres agrupades + histograma de les edats conegudes, generats per `client.py` i exportats en format PNG.</sub>
 
-**Criteri adoptat:** no substituir dades desconegudes per zero, perquè alteraria la interpretació estadística.
+---
 
-## 7. Resultats de l'anàlisi i gràfics
+## Proves i qualitat
 
-### 7.1. Taxa de supervivència per classe i sexe
-
-| Classe | Sexe | Passatgers | Supervivents | Taxa de supervivència |
-| --- | --- | ---: | ---: | ---: |
-| 1a | Dones | 144 | 139 | **96,53 %** |
-| 1a | Homes | 179 | 61 | **34,08 %** |
-| 2a | Dones | 106 | 94 | **88,68 %** |
-| 2a | Homes | 171 | 25 | **14,62 %** |
-| 3a | Dones | 216 | 106 | **49,07 %** |
-| 3a | Homes | 493 | 75 | **15,21 %** |
-| **Total** | **Tots** | **1.309** | **500** | **38,20 %** |
-
-**Interpretació descriptiva:** dins d'aquest dataset, la supervivència és més elevada entre les dones que entre els homes en les tres classes. També s'observen diferències importants entre classes. Aquestes xifres descriuen les dades disponibles; per si soles no demostren causalitat.
-
-### 7.2. Panell visual exportat
-
-![Panell d'anàlisi del Titanic: supervivència per classe i sexe, i distribució de les edats](resultats/panell_titanic.png)
-
-**Fitxer:** [`resultats/panell_titanic.png`](resultats/panell_titanic.png)
-
-El panell conté:
-
-- **Gràfic de barres agrupades:** percentatge de supervivència per classe, distingint dones i homes, amb eixos i llegenda.
-- **Histograma d'edats:** distribució de les edats disponibles, agrupades en intervals de cinc anys.
-
-La imatge es genera en executar `client.py` i es guarda a la carpeta `resultats/`. **El dashboard mostra el PNG existent:** el botó d'actualització web no recalcula automàticament els gràfics amb Python.
-
-## 8. Interfície web interactiva
-
-Accés local: **<http://127.0.0.1:8000/dashboard>**
-
-El dashboard està desenvolupat amb **HTML, CSS i JavaScript sense frameworks externs**. Els fitxers es mantenen separats per facilitar-ne el manteniment i la defensa tècnica.
-
-| Funcionalitat | Com funciona |
-| --- | --- |
-| **Targetes KPI** | Consulta el servidor i calcula registres, supervivents i taxa a partir de les dades actuals. |
-| **Directori** | Obté els passatgers des de `GET /elements`. |
-| **Filtres combinables** | Nom, classe i sexe; possibilitat de restablir-los. |
-| **Paginació** | 12, 24 o 50 registres per pàgina; botons Anterior/Següent. |
-| **Fitxa individual** | Mostra els 15 camps retornats per `GET /elements/{id}` en una finestra modal. |
-| **Nou passatger** | Envia un JSON mitjançant `POST /elements` i mostra els errors de validació. |
-| **Exportar CSV** | Recupera **totes** les coincidències de la cerca aplicada, independentment de la pàgina visible. |
-| **Estat i notificacions** | Mostra connexió, càrregues, confirmacions i incidències. |
-| **Guia API** | Resumeix els endpoints i enllaça amb Swagger. |
-
-### Particularitats de l'exportació CSV
-
-- Inclou les **15 columnes** retornades per l'API.
-- Respecta els **filtres aplicats** abans de prémer «Exportar CSV».
-- Descarrega totes les pàgines necessàries amb `limit=100`.
-- Utilitza **UTF-8 amb BOM** i separador `;`, adequat per a Excel amb configuració regional catalana.
-- Escapa cometes i tracta els camps textuals que podrien interpretar-se com a fórmules en un full de càlcul.
-
-**Exemple verificat:** filtre *1a classe + dones* → **144 passatgeres** en el CSV, encara que la taula només mostri una pàgina cada vegada.
-
-## 9. Proves i verificació
-
-### 9.1. Proves automatitzades de servidor
-
-Les proves es troben a [`tests/test_api.py`](tests/test_api.py) i utilitzen `pytest` amb `FastAPI TestClient`.
-
-Per instal·lar les dependències opcionals de prova i executar-les a Windows:
+El projecte inclou **8 proves amb `pytest` i `FastAPI TestClient`** per verificar els endpoints sense dependre d'un servidor extern. El client avaluable és independent i utilitza `requests` contra Uvicorn real.
 
 ```powershell
 & ".\.venv\Scripts\python.exe" -m pip install -r requirements-dev.txt
 & ".\.venv\Scripts\python.exe" -m pytest -q
 ```
 
-`requirements-dev.txt` ja inclou `requirements.txt`, a més de `pytest` i `httpx`.
-
-**Cobertura funcional de les 8 proves:**
-
-| Prova | Què verifica |
-| --- | --- |
-| Informació general | `GET /` i total original. |
-| Paginació | `skip`, `limit` i nombre de registres retornats. |
-| Filtres | Primera classe + dones: **144** coincidències. |
-| Cerca | Cognom `Allison`: **4** coincidències. |
-| Consulta per ID | Dades d'un passatger i error `404`. |
-| Validacions | Paràmetres i cossos incorrectes: `422`. |
-| Cicle d'alta i baixa | `POST 201` → `GET 200` → `DELETE 200` → `GET/DELETE 404`. |
-| Recursos web | Dashboard, CSS, JavaScript, PNG i Swagger disponibles. |
-
-Les proves REST mantenen independents els registres de prova i restauren les dades en memòria en acabar cada test.
-
-### 9.2. Prova del client real
-
-**A diferència dels tests del servidor**, l'execució de `client.py` necessita Uvicorn en marxa, perquè les peticions es fan amb la biblioteca `requests` a través d'HTTP real.
-
-Resultat funcional comprovat durant el desenvolupament:
-
 ```text
-Passatgers descarregats: 1309
-Columnes rebudes: 15
-Edats desconegudes: 263
-Preus desconeguts: 1
-Panell de gràfics guardat a: .../resultats/panell_titanic.png
-POST correcte (201).
-GET correcte (200).
-DELETE correcte (200).
-GET correcte (404).
-Total inicial: 1309
-Total final: 1309
+8 passed
 ```
 
-La sortida anterior és un **resum dels missatges comprovats**, no una transcripció literal completa del terminal.
+Les proves cobreixen **estat general · paginació · filtres · cerca · consulta individual · errors 404/422 · alta i baixa · recursos web**.
 
-### 9.3. Comprovacions manuals de la interfície
-
-- Fitxa del passatger amb ID `0`: tots els camps i valors opcionals visibles.
-- Creació d'un passatger fictici des del formulari i consulta posterior de l'ID assignat.
-- Eliminació del registre fictici i retorn al total original de 1.309.
-- Exportació CSV amb **144 registres** en aplicar els filtres de primera classe i sexe femení.
-- Formulari amb nom obligatori buit: el navegador impedeix enviar-lo.
-
-## 10. Estructura del repositori
+El client completa, a més, aquest recorregut HTTP real:
 
 ```text
-titanic-data-explorer-fastapi/
-├── main.py                    # FastAPI: rutes, models i gestió en memòria
-├── client.py                  # requests, Pandas, Matplotlib i prova HTTP
-├── requirements.txt          # Dependències d'execució
-├── requirements-dev.txt      # Dependències de proves (pytest, httpx)
-├── README.md                 # Instal·lació, arquitectura i documentació
-├── .gitignore                # Exclusions de Git
-├── data/
-│   └── titanic3.csv          # Dataset original
-├── resultats/
-│   └── panell_titanic.png    # Visualització exportada
-├── tests/
-│   └── test_api.py           # 8 proves automatitzades
-└── web/
-    ├── dashboard.html        # Estructura de la interfície
-    └── static/
-        ├── styles.css        # Disseny adaptable
-        └── dashboard.js      # fetch, filtres, CSV, modals i formulari
+POST /elements       → 201 Created
+GET  /elements/{id}  → 200 OK
+DELETE /elements/{id}→ 200 OK
+GET  /elements/{id}  → 404 Not Found
+
+Total inicial: 1.309 · Total final: 1.309
 ```
 
-La carpeta `.venv/`, els fitxers `.env`, les memòries cau i els fitxers temporals **no formen part del repositori**, gràcies a `.gitignore`.
-
-## 11. Relació amb els criteris d'avaluació
-
-| Àmbit de la rúbrica | Evidència al projecte |
-| --- | --- |
-| **Arquitectura del servidor (20 %)** | [`main.py`](main.py): organització de rutes, càrrega del CSV, estructura REST i documentació OpenAPI. |
-| **Validació i operacions CRUD requerides (30 %)** | Models Pydantic, `GET`/`POST`/`DELETE`, identificadors estables i comprovació dels codis `201`, `404` i `422`. |
-| **Client HTTP i paginació (25 %)** | [`client.py`](client.py): `requests`, `skip`/`limit`, descàrrega completa, DataFrame i proves HTTP. |
-| **Anàlisi i visualització (25 %)** | Agrupacions Pandas i [`panell_titanic.png`](resultats/panell_titanic.png) amb dos gràfics etiquetats. |
-
-El **dashboard interactiu**, l'exportació CSV i les **proves automatitzades** són ampliacions complementàries. No substitueixen cap dels requisits principals.
-
-## 12. Limitacions i possibles ampliacions
-
-| Limitació actual | Explicació / possible evolució |
-| --- | --- |
-| **Sense persistència permanent** | Les altes i baixes es guarden en memòria. En reiniciar Uvicorn es torna a carregar el CSV. Es podria incorporar SQLite o una altra base de dades. |
-| **Sense edició de registres** | No s'han implementat `PUT`/`PATCH`; es podrien afegir com a extensió del CRUD. |
-| **PNG estàtic** | El gràfic es regenera executant `client.py`, no en cada consulta al dashboard. |
-| **Sense autenticació** | Projecte acadèmic pensat per a ús local, no per exposar operacions d'escriptura en un servidor públic. |
-| **No és un desplegament públic** | GitHub allotja el codi i els fitxers, però no executa FastAPI. |
-
-### Resolució de problemes habituals
-
-| Símptoma | Comprovació recomanada |
-| --- | --- |
-| `WinError 10061` en executar `client.py` | Inicia primer Uvicorn i deixa'l en marxa. |
-| `/dashboard` retorna `404` | Comprova que executis `main.py` des de la carpeta correcta i que existeixi `web/dashboard.html`. |
-| Falta el gràfic | Comprova `resultats/panell_titanic.png` i executa `client.py` amb el servidor actiu. |
-| No s'importa un mòdul de Python | Instal·la `requirements.txt` amb el Python de `.venv`. |
-| El total torna a 1.309 després d'un reinici | És el comportament previst: el servidor torna a carregar el CSV original. |
-
-
-## 13. Conclusions
-
-**Titanic Data Explorer** integra una API RESTful amb FastAPI, validació de dades amb Pydantic i un client Python independent que consumeix els endpoints amb `requests`. La paginació permet recuperar el conjunt complet de passatgers, mentre que Pandas i Matplotlib transformen les dades en indicadors i visualitzacions interpretables.
-
-La interfície web, desenvolupada amb HTML, CSS i JavaScript separats, amplia la consulta de l'API amb filtres, fitxes individuals, un formulari de creació i exportació CSV. Les proves de l'API i del client permeten verificar les operacions principals i els errors HTTP esperats.
-
-El projecte compleix les funcionalitats obligatòries de la pràctica. Com a possibles ampliacions futures, es podrien afegir **persistència en una base de dades**, **actualització de registres amb `PUT`/`PATCH`** i **autenticació**. Aquestes millores no formen part dels endpoints exigits en l'enunciat detallat.
-
+Les dades de prova es restauren o eliminen en acabar, sense alterar el CSV original.
 
 ---
 
-<div align="center">
+## Fitxers
 
-**Titanic Data Explorer — Pràctica avaluable de Programació d'Intel·ligència Artificial**
+```text
+titanic-data-explorer-fastapi/
+├── main.py                      API FastAPI i Pydantic
+├── client.py                    requests, Pandas i Matplotlib
+├── data/
+│   └── titanic3.csv             Dataset original
+├── resultats/
+│   └── panell_titanic.png       Dos gràfics exportats
+├── web/
+│   ├── dashboard.html           Interfície
+│   └── static/
+│       ├── styles.css           Disseny visual
+│       └── dashboard.js         Peticions i interaccions
+├── tests/
+│   └── test_api.py              8 proves automatitzades
+├── assets/
+│   ├── cover.svg                Portada del README
+│   ├── dashboard-preview.png    Captura del dashboard
+│   └── passengers-preview.png   Captura del directori
+├── requirements.txt             Dependències d'execució
+├── requirements-dev.txt         Dependències de proves
+├── .gitignore                   Fitxers que no es publiquen
+└── README.md                    Documentació del projecte
+```
 
-Desenvolupat com a projecte acadèmic amb **Python · FastAPI · Pydantic · requests · Pandas · Matplotlib · HTML · CSS · JavaScript**.
+<details>
+<summary><strong>Correspondència amb la rúbrica de la pràctica</strong></summary>
+<br>
 
-**Repositori:** [github.com/IevgenSoloviov/titanic-data-explorer-fastapi](https://github.com/IevgenSoloviov/titanic-data-explorer-fastapi)
+| Criteri | Pes | Evidència |
+| :--- | ---: | :--- |
+| Arquitectura FastAPI | **20 %** | [`main.py`](main.py), càrrega de dades, models i rutes REST. |
+| Pydantic i operacions HTTP | **30 %** | `GET` / `POST` / `DELETE`, validació i codis `201`, `404`, `422`. |
+| Client i paginació | **25 %** | [`client.py`](client.py), peticions `requests`, `skip`/`limit` i Pandas. |
+| Visualització Matplotlib | **25 %** | [`panell_titanic.png`](resultats/panell_titanic.png), dos gràfics amb eixos, títols i llegenda. |
+</details>
 
-</div>
+---
+
+## Limitacions i futures versions
+
+**Decisions conscients del prototip:**
+
+- **Emmagatzematge en memòria.** Crear o eliminar passatgers no modifica `titanic3.csv`; reiniciar Uvicorn restaura les dades originals.
+- **Operacions incloses: GET, POST i DELETE.** `PUT`/`PATCH` no estan implementats; es podrien afegir per editar registres.
+- **Gràfic PNG estàtic.** Les targetes i la taula consulten dades actuals; per regenerar la imatge cal executar de nou `client.py`.
+- **Sense autenticació ni desplegament públic.** El projecte està preparat per a execució acadèmica local; exposar-lo a Internet requeriria mesures addicionals.
+
+<details>
+<summary><strong>Si alguna cosa no arrenca…</strong></summary>
+<br>
+
+| Símptoma | Solució habitual |
+| :--- | :--- |
+| `Connection refused` / `WinError 10061` | Inicia primer Uvicorn a la terminal A. |
+| `ModuleNotFoundError` | Instal·la `requirements.txt` amb el Python de `.venv`. |
+| No apareix la imatge | Executa `client.py` amb Uvicorn obert. |
+| El nombre de registres torna a 1.309 | És el comportament esperat: les altes són temporals. |
+</details>
+
+---
+
+<p align="center">
+  <strong>TITANIC DATA EXPLORER</strong><br>
+  <sub>Una pràctica de Programació d'Intel·ligència Artificial, desenvolupada amb Python i una arquitectura client-servidor.</sub><br><br>
+  <a href="https://github.com/IevgenSoloviov/titanic-data-explorer-fastapi">Repositori GitHub</a> ·
+  <a href="#primer-minut">Com començar</a> ·
+  <a href="tests/test_api.py">Tests</a>
+</p>
