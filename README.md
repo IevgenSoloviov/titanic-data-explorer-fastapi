@@ -36,7 +36,7 @@
 10. [Estructura del repositori](#10-estructura-del-repositori)
 11. [Relació amb els criteris d'avaluació](#11-relació-amb-els-criteris-davaluació)
 12. [Limitacions i possibles ampliacions](#12-limitacions-i-possibles-ampliacions)
-13. [Guia per a la defensa oral](#13-guia-per-a-la-defensa-oral)
+13. [Conclusions](#13-conclusions)
 
 ---
 
@@ -483,19 +483,11 @@ El **dashboard interactiu**, l'exportació CSV i les **proves automatitzades** s
 
 ## 13. Conclusions
 
-Aquest projecte implementa una API RESTful amb FastAPI
-per consultar i gestionar les dades dels passatgers del Titanic.
+**Titanic Data Explorer** integra una API RESTful amb FastAPI, validació de dades amb Pydantic i un client Python independent que consumeix els endpoints amb `requests`. La paginació permet recuperar el conjunt complet de passatgers, mentre que Pandas i Matplotlib transformen les dades en indicadors i visualitzacions interpretables.
 
-La solució integra un client Python independent amb requests,
-tractament i agrupació de dades amb Pandas, visualitzacions
-amb Matplotlib i una interfície web interactiva.
+La interfície web, desenvolupada amb HTML, CSS i JavaScript separats, amplia la consulta de l'API amb filtres, fitxes individuals, un formulari de creació i exportació CSV. Les proves de l'API i del client permeten verificar les operacions principals i els errors HTTP esperats.
 
-La separació entre servidor, client i interfície facilita
-el manteniment, la comprensió i les futures ampliacions.
-
-Com a possibles millores futures, es planteja incorporar
-persistència mitjançant una base de dades, autenticació
-i operacions d'actualització de registres amb PUT/PATCH.
+El projecte compleix les funcionalitats obligatòries de la pràctica. Com a possibles ampliacions futures, es podrien afegir **persistència en una base de dades**, **actualització de registres amb `PUT`/`PATCH`** i **autenticació**. Aquestes millores no formen part dels endpoints exigits en l'enunciat detallat.
 
 
 ---
