@@ -1,3 +1,5 @@
+"""API RESTful del Titanic: consulta, alta i baixa de passatgers en memòria."""
+
 import json
 from pathlib import Path
 from typing import Literal
@@ -9,8 +11,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 
-# Configuració i càrrega del dataset
-RUTA_DATASET = Path(__file__).resolve().parent / "data" / "titanic3.csv"
+# -----------------------------------------------------------------------------
+# 1. Configuració i càrrega del dataset
+# -----------------------------------------------------------------------------
+CARPETA_PROJECTE = Path(__file__).resolve().parent
+RUTA_DATASET = CARPETA_PROJECTE / "data" / "titanic3.csv"
+CARPETA_WEB = CARPETA_PROJECTE / "web"
+CARPETA_RESULTATS = CARPETA_PROJECTE / "resultats"
 
 if not RUTA_DATASET.is_file():
     raise FileNotFoundError(f"No s'ha trobat el dataset: {RUTA_DATASET}")
@@ -32,7 +39,9 @@ elements = {
 seguent_id = len(elements)
 
 
-# Inicialització de FastAPI
+# -----------------------------------------------------------------------------
+# 2. Inicialització de FastAPI i recursos web
+# -----------------------------------------------------------------------------
 app = FastAPI(
     title="API RESTful del Titanic",
     description=(
@@ -51,28 +60,29 @@ app = FastAPI(
     ),
     version="1.1.0",
     openapi_tags=[
-        {"name": "General", "description": "Informació general del servidor i nombre de registres."},
-        {"name": "Elements", "description": "Consulta paginada, cerca, filtres, creació i eliminació de passatgers."}
-    ]
+        {
+            "name": "General",
+            "description": "Informació general del servidor i nombre de registres.",
+        },
+        {
+            "name": "Elements",
+            "description": "Consulta paginada, cerca, filtres, creació i eliminació de passatgers.",
+        },
+    ],
 )
 
 
-# Configuració de la interfície web i dels fitxers de resultats
-CARPETA_PROJECTE = Path(__file__).resolve().parent
-CARPETA_WEB = CARPETA_PROJECTE / "web"
-CARPETA_RESULTATS = CARPETA_PROJECTE / "resultats"
-
-# Permetem visualitzar els gràfics generats pel client.
+# Els recursos estàtics permeten servir el PNG, el CSS i el JavaScript.
 app.mount(
     "/resultats",
     StaticFiles(directory=CARPETA_RESULTATS),
-    name="resultats"
+    name="resultats",
 )
 
 app.mount(
     "/static",
     StaticFiles(directory=CARPETA_WEB / "static"),
-    name="static"
+    name="static",
 )
 
 
@@ -82,21 +92,28 @@ def mostrar_dashboard():
     return FileResponse(CARPETA_WEB / "dashboard.html")
 
 
-
-# Esquema de validació per crear passatgers
+# -----------------------------------------------------------------------------
+# 3. Esquemes de dades i validació amb Pydantic
+# -----------------------------------------------------------------------------
 class PassatgerCrear(BaseModel):
     model_config = ConfigDict(
         str_strip_whitespace=True,
         extra="forbid",
         json_schema_extra={
             "examples": [{
-                "pclass": 2, "survived": 1,
+                "pclass": 2,
+                "survived": 1,
                 "name": "Exemple, Mrs. Passatgera de prova",
-                "sex": "female", "age": 28, "sibsp": 0, "parch": 0,
-                "ticket": "WEB-DEMO-001", "fare": 30.5,
-                "cabin": None, "embarked": "S"
-            }]
-        }
+                "sex": "female",
+                "age": 28,
+                "sibsp": 0,
+                "parch": 0,
+                "ticket": "WEB-DEMO-001",
+                "fare": 30.5,
+                "cabin": None,
+                "embarked": "S",
+            }],
+        },
     )
 
     pclass: Literal[1, 2, 3]
@@ -115,13 +132,29 @@ class PassatgerCrear(BaseModel):
 class PassatgerResposta(BaseModel):
     """Defineix l'estructura d'un passatger retornat per l'API."""
 
-    model_config = ConfigDict(json_schema_extra={"examples": [{
-        "id": 0, "pclass": 1, "survived": 1,
-        "name": "Allen, Miss. Elisabeth Walton", "sex": "female",
-        "age": 29, "sibsp": 0, "parch": 0, "ticket": "24160",
-        "fare": 211.3375, "cabin": "B5", "embarked": "S",
-        "boat": "2", "body": None, "home.dest": "St Louis, MO"
-    }]})
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": 0,
+                    "pclass": 1,
+                    "survived": 1,
+                    "name": "Allen, Miss. Elisabeth Walton",
+                    "sex": "female",
+                    "age": 29,
+                    "sibsp": 0,
+                    "parch": 0,
+                    "ticket": "24160",
+                    "fare": 211.3375,
+                    "cabin": "B5",
+                    "embarked": "S",
+                    "boat": "2",
+                    "body": None,
+                    "home.dest": "St Louis, MO",
+                }
+            ]
+        }
+    )
 
     id: int
     pclass: int
@@ -172,41 +205,57 @@ class InformacioGeneralResposta(BaseModel):
     total_registres: int
     documentacio: str
 
+
+# -----------------------------------------------------------------------------
+# 4. Endpoints REST de l'API
+# -----------------------------------------------------------------------------
 @app.get(
     "/",
     response_model=InformacioGeneralResposta,
     tags=["General"],
-    summary="Estat general del servei"
+    summary="Estat general del servei",
 )
-
 def informacio_general():
     """Retorna la informació principal del servei web."""
     return {
         "missatge": "Benvingut/da a l'API RESTful del Titanic!",
         "total_registres": len(elements),
-        "documentacio": "/docs"
+        "documentacio": "/docs",
     }
+
 
 @app.get(
     "/elements",
     response_model=PaginaPassatgers,
     tags=["Elements"],
     summary="Consultar passatgers amb filtres i paginació",
-    response_description="Total de coincidències i llista de passatgers de la pàgina."
+    response_description="Total de coincidències i llista de passatgers de la pàgina.",
 )
-
 def llistar_elements(
-    search: str | None = Query(default=None, min_length=1, description="Cerca pel nom, sense distingir majúscules."),
-    pclass: int | None = Query(default=None, ge=1, le=3, description="Classe: 1, 2 o 3."),
-    sex: str | None = Query(default=None, pattern="^(male|female)$", description="Sexe: male o female."),
-    skip: int = Query(default=0, ge=0, description="Nombre de registres a saltar."),
-    limit: int = Query(default=100, ge=1, le=100, description="Màxim de registres retornats (1–100).")
+    search: str | None = Query(
+        default=None, min_length=1,
+        description="Cerca pel nom, sense distingir majúscules."
+    ),
+    pclass: int | None = Query(
+        default=None, ge=1, le=3, description="Classe: 1, 2 o 3."
+    ),
+    sex: str | None = Query(
+        default=None, pattern="^(male|female)$",
+        description="Sexe: male o female."
+    ),
+    skip: int = Query(
+        default=0, ge=0, description="Nombre de registres a saltar."
+    ),
+    limit: int = Query(
+        default=100, ge=1, le=100,
+        description="Màxim de registres retornats (1–100)."
+    ),
 ):
     """Consulta els passatgers amb filtres opcionals i paginació."""
 
     resultats = list(elements.values())
 
-    # Cerca de passatgers pel nom, sense distingir majúscules
+    # La cerca és parcial i no diferencia majúscules de minúscules.
     if search is not None:
         cerca = search.strip().casefold()
         resultats = [
@@ -214,7 +263,7 @@ def llistar_elements(
             if cerca in str(element.get("name") or "").casefold()
         ]
 
-    # Filtres opcionals per classe i sexe
+    # Els filtres poden combinar-se en una mateixa petició.
     if pclass is not None:
         resultats = [
             element for element in resultats
@@ -229,24 +278,24 @@ def llistar_elements(
 
     total_coincidencies = len(resultats)
 
-    # Retornem únicament els registres de la pàgina sol·licitada
+    # Calculem el total abans de paginar perquè el client conegui les coincidències.
     resultats = resultats[skip:skip + limit]
 
     return {
         "total_coincidencies": total_coincidencies,
         "skip": skip,
         "limit": limit,
-        "resultats": resultats
+        "resultats": resultats,
     }
+
 
 @app.get(
     "/elements/{id}",
     response_model=PassatgerResposta,
     tags=["Elements"],
     summary="Consultar la fitxa d'un passatger",
-    responses={404: {"description": "Passatger no trobat"}}
+    responses={404: {"description": "Passatger no trobat"}},
 )
-
 def obtenir_element(id: int):
     """Retorna un passatger pel seu ID o un error 404 si no existeix."""
 
@@ -255,11 +304,10 @@ def obtenir_element(id: int):
     if element is None:
         raise HTTPException(
             status_code=404,
-            detail=f"No s'ha trobat cap passatger amb ID {id}."
+            detail=f"No s'ha trobat cap passatger amb ID {id}.",
         )
 
     return element
-
 
 
 @app.post(
@@ -268,9 +316,8 @@ def obtenir_element(id: int):
     status_code=201,
     tags=["Elements"],
     summary="Crear un passatger amb Pydantic",
-    response_description="Identificador únic i registre creat."
+    response_description="Identificador únic i registre creat.",
 )
-
 def crear_element(passatger: PassatgerCrear):
     """Crea un passatger validat i li assigna un ID únic."""
     global seguent_id
@@ -280,7 +327,7 @@ def crear_element(passatger: PassatgerCrear):
         **passatger.model_dump(),
         "boat": None,
         "body": None,
-        "home.dest": None
+        "home.dest": None,
     }
 
     elements[seguent_id] = nou_element
@@ -289,8 +336,9 @@ def crear_element(passatger: PassatgerCrear):
     return {
         "missatge": "Passatger creat correctament.",
         "id": nou_element["id"],
-        "element": nou_element
+        "element": nou_element,
     }
+
 
 @app.delete(
     "/elements/{id}",
@@ -298,16 +346,15 @@ def crear_element(passatger: PassatgerCrear):
     status_code=200,
     tags=["Elements"],
     summary="Eliminar un passatger per identificador",
-    responses={404: {"description": "Passatger no trobat"}}
+    responses={404: {"description": "Passatger no trobat"}},
 )
-
 def eliminar_element(id: int):
     """Elimina un passatger sense alterar els IDs dels altres registres."""
 
     if id not in elements:
         raise HTTPException(
             status_code=404,
-            detail=f"No s'ha trobat cap passatger amb ID {id}."
+            detail=f"No s'ha trobat cap passatger amb ID {id}.",
         )
 
     del elements[id]
@@ -315,6 +362,5 @@ def eliminar_element(id: int):
     return {
         "missatge": "Passatger eliminat correctament.",
         "id_eliminat": id,
-        "total_registres": len(elements)
+        "total_registres": len(elements),
     }
-
