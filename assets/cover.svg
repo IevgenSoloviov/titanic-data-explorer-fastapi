@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="470" viewBox="0 0 1440 470" role="img" aria-labelledby="title desc">
+  <title id="title">Titanic Data Explorer — API, dades i visualització</title>
+  <desc id="desc">Portada editorial blau marí amb el títol Titanic Data Explorer, dades del dataset i gràfic de supervivència per classe i sexe.</desc>
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071523"/>
+      <stop offset=".63" stop-color="#10253d"/>
+      <stop offset="1" stop-color="#173a58"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#BFE7F5"/>
+    </linearGradient>
+    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
+      <path d="M38 0H0V38" fill="none" stroke="#87B9D2" stroke-opacity=".055" stroke-width="1"/>
+    </pattern>
+    <clipPath id="round"><rect width="1440" height="470" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1440" height="470" fill="url(#sea)"/>
+    <rect width="1440" height="470" fill="url(#grid)"/>
+    <circle cx="1315" cy="15" r="360" fill="none" stroke="#9DC8DB" stroke-width="1" stroke-opacity=".07"/>
+    <circle cx="1315" cy="15" r="270" fill="none" stroke="#9DC8DB" stroke-width="1" stroke-opacity=".07"/>
+    <circle cx="1315" cy="15" r="182" fill="none" stroke="#9DC8DB" stroke-width="1" stroke-opacity=".08"/>
+    <path d="M0 416 C144 390 260 453 394 423 S650 400 786 424 S1068 460 1440 413" fill="none" stroke="#5EC7E5" stroke-width="1" stroke-opacity=".14"/>
+    <path d="M0 436 C147 416 285 466 442 440 S758 416 946 447 S1287 441 1440 436" fill="none" stroke="#5EC7E5" stroke-width="1" stroke-opacity=".10"/>
+    <path d="M43 32h38m-19-19v38" stroke="#D4F5FE" stroke-opacity=".30" stroke-width="1.5"/>
+    <rect x="72" y="60" width="226" height="31" rx="15.5" fill="#153E54" stroke="#2E667A" stroke-width="1"/>
+    <circle cx="90" cy="75.5" r="4" fill="#66D9D0"/>
+    <text x="104" y="80" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="1.8" fill="#D2F5EF">A DATA EXPLORATION · 1912</text>
+    <text x="72" y="189" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="94" letter-spacing="-4" fill="url(#titleGrad)">TITANIC</text>
+    <text x="76" y="259" font-family="Arial, Helvetica, sans-serif" font-weight="300" font-size="57" letter-spacing="3" fill="#81C8F6">DATA EXPLORER</text>
+    <path d="M76 285h610" stroke="#6E94AC" stroke-opacity=".4"/>
+    <text x="77" y="321" font-family="Arial, Helvetica, sans-serif" font-weight="400" font-size="19" fill="#D4E1F0">Una història de dades. Una API real. Una altra perspectiva.</text>
+    <text x="77" y="355" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#8FB1C9" letter-spacing=".4">PYTHON   /   FASTAPI   /   PANDAS   /   MATPLOTLIB</text>
+    <rect x="76" y="388" width="186" height="47" rx="10" fill="#153149" stroke="#385570"/>
+    <text x="92" y="408" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#8FB1C9" letter-spacing="1.5">PASSATGERS</text>
+    <text x="92" y="427" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">1.309</text>
+    <rect x="276" y="388" width="186" height="47" rx="10" fill="#153149" stroke="#385570"/>
+    <text x="292" y="408" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#8FB1C9" letter-spacing="1.5">SUPERVIVENTS</text>
+    <text x="292" y="427" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">500</text>
+    <rect x="476" y="388" width="186" height="47" rx="10" fill="#153149" stroke="#385570"/>
+    <text x="492" y="408" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#8FB1C9" letter-spacing="1.5">TAXA GLOBAL</text>
+    <text x="492" y="427" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">38,20 %</text>
+    <rect x="826" y="55" width="547" height="360" rx="20" fill="#102A42" stroke="#456D8B" stroke-opacity=".7"/>
+    <path d="M826 125h547" stroke="#456D8B" stroke-opacity=".35"/>
+    <text x="853" y="90" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#C0DDF1">SUPERVIVÈNCIA PER CLASSE</text>
+    <text x="853" y="111" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#78A6C2">TITANIC3.CSV · TAXA EN %</text>
+    <circle cx="1193" cy="91" r="5" fill="#E79CBD"/>
+    <text x="1206" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#C3D7E8">Dones</text>
+    <circle cx="1283" cy="91" r="5" fill="#69ADFA"/>
+    <text x="1296" y="95" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#C3D7E8">Homes</text>
+    <g stroke="#3D5A76" stroke-width="1" stroke-dasharray="3 7" opacity=".55">
+      <path d="M884 179h458"/><path d="M884 252h458"/><path d="M884 327h458"/>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#91ACC2">
+      <text x="850" y="184">100</text><text x="856" y="256">50</text><text x="863" y="331">0</text>
+    </g>
+    <!-- Dones: 96,53 / 88,68 / 49,07. Homes: 34,08 / 14,62 / 15,21 -->
+    <g>
+      <rect x="941" y="182" width="32" height="145" rx="5" fill="#E79CBD"/>
+      <rect x="982" y="276" width="32" height="51" rx="5" fill="#69ADFA"/>
+      <rect x="1105" y="194" width="32" height="133" rx="5" fill="#E79CBD"/>
+      <rect x="1146" y="305" width="32" height="22" rx="5" fill="#69ADFA"/>
+      <rect x="1269" y="253" width="32" height="74" rx="5" fill="#E79CBD"/>
+      <rect x="1310" y="304" width="32" height="23" rx="5" fill="#69ADFA"/>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="12" fill="#F7D8E6" text-anchor="middle">
+      <text x="957" y="172">96,5</text><text x="1121" y="184">88,7</text><text x="1285" y="243">49,1</text>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="12" fill="#AAD4FF" text-anchor="middle">
+      <text x="998" y="267">34,1</text><text x="1162" y="297">14,6</text><text x="1326" y="296">15,2</text>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="15" fill="#B9D6EA" text-anchor="middle">
+      <text x="977" y="367">1a CLASSE</text><text x="1141" y="367">2a CLASSE</text><text x="1305" y="367">3a CLASSE</text>
+    </g>
+    <path d="M853 391h493" stroke="#456D8B" stroke-opacity=".32"/>
+    <text x="853" y="405" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#8BAEC7" letter-spacing="1.1">INTERACTIVE API  /  INSIGHT-DRIVEN DESIGN</text>
+  </g>
+</svg>
