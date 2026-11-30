@@ -480,54 +480,23 @@ El **dashboard interactiu**, l'exportació CSV i les **proves automatitzades** s
 | No s'importa un mòdul de Python | Instal·la `requirements.txt` amb el Python de `.venv`. |
 | El total torna a 1.309 després d'un reinici | És el comportament previst: el servidor torna a carregar el CSV original. |
 
-## 13. Guia per a la defensa oral
 
-**Recorregut recomanat de demostració (5–7 minuts, orientatiu):**
+## 13. Conclusions
 
-1. **Presentar l'arquitectura:** explicar què fa `main.py`, què fa `client.py` i com es comunica el dashboard amb l'API.
-2. **Mostrar Swagger:** executar `GET /`, `GET /elements?limit=5` i un filtre combinat.
-3. **Explicar Pydantic:** mostrar els camps obligatoris i un exemple de resposta `422` sense alterar dades.
-4. **Ensenyar la fitxa web:** consultar un passatger mitjançant `GET /elements/{id}`.
-5. **Presentar Pandas i Matplotlib:** descriure `pd.to_numeric`, `dropna`, `groupby` i els dos gràfics exportats.
-6. **Mostrar les proves HTTP:** explicar el cicle de creació, consulta i eliminació d'un passatger fictici.
-7. **Tancar amb les limitacions:** emmagatzematge en memòria, absència de `PUT/PATCH` i diferència entre gràfics estàtics i estadístiques en directe.
+Aquest projecte implementa una API RESTful amb FastAPI
+per consultar i gestionar les dades dels passatgers del Titanic.
 
-### Preguntes que convé saber respondre
+La solució integra un client Python independent amb requests,
+tractament i agrupació de dades amb Pandas, visualitzacions
+amb Matplotlib i una interfície web interactiva.
 
-<details>
-<summary><strong>Per què fem servir skip i limit?</strong></summary>
+La separació entre servidor, client i interfície facilita
+el manteniment, la comprensió i les futures ampliacions.
 
-Per recuperar les dades en blocs controlats. El servidor aplica la paginació i el client repeteix les consultes fins que ha descarregat tots els registres.
+Com a possibles millores futures, es planteja incorporar
+persistència mitjançant una base de dades, autenticació
+i operacions d'actualització de registres amb PUT/PATCH.
 
-</details>
-
-<details>
-<summary><strong>Quina diferència hi ha entre requests i fetch?</strong></summary>
-
-`requests` és la biblioteca Python que utilitza el client independent. `fetch()` és l'API del navegador que permet al JavaScript del dashboard consultar el mateix servidor.
-
-</details>
-
-<details>
-<summary><strong>Per què utilitzem Pydantic?</strong></summary>
-
-Per validar les dades rebudes i definir els esquemes de les respostes. FastAPI utilitza aquests models per generar documentació OpenAPI i retornar errors `422` quan una petició no és vàlida.
-
-</details>
-
-<details>
-<summary><strong>Per què no substituïm les edats desconegudes per zero?</strong></summary>
-
-Perquè zero seria una edat concreta, no una dada desconeguda. Mantenir els nuls evita distorsionar l'histograma i altres càlculs.
-
-</details>
-
-<details>
-<summary><strong>Per què els passatgers creats desapareixen en reiniciar el servidor?</strong></summary>
-
-Perquè es guarden en un diccionari de Python a la memòria del procés. En arrencar de nou, `main.py` reconstrueix aquest diccionari a partir de `titanic3.csv`.
-
-</details>
 
 ---
 
